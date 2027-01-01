@@ -56,6 +56,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: komi-store-android-tv-api23-debug
-          path: |\n            androidApp/build/outputs/apk/debug/*.apk\n            apk-badging.txt\n            apk-arm32-native.txt
+          path: |
+            androidApp/build/outputs/apk/debug/*.apk
+            apk-badging.txt
+            apk-arm32-native.txt
           if-no-files-found: error
           retention-days: 7
