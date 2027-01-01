@@ -31,8 +31,11 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Inspect Material3 ripple dependency
-        run: ./gradlew :androidApp:dependencyInsight --dependency material3-ripple --configuration debugRuntimeClasspath || true
+      - name: Inspect API 23 sensitive AndroidX dependencies
+        run: |
+          ./gradlew :androidApp:dependencyInsight --dependency material3-ripple --configuration debugRuntimeClasspath || true
+          ./gradlew :androidApp:dependencyInsight --dependency core-ktx --configuration debugRuntimeClasspath || true
+          ./gradlew :androidApp:dependencyInsight --dependency androidx.core:core --configuration debugRuntimeClasspath || true
 
       - name: Build debug APK
         run: ./gradlew :androidApp:assembleDebug --stacktrace
