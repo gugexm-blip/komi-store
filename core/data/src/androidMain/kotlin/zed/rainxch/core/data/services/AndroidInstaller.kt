@@ -55,16 +55,30 @@ class AndroidInstaller(
 
     override suspend fun ensurePermissionsOrThrow(extOrMime: String) {
         val pm = context.packageManager
-        if (!pm.canRequestPackageInstalls()) {
+        val canInstallUnknownApps =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                pm.canRequestPackageInstalls()
+            } else {
+                Settings.Secure.getInt(context.contentResolver, "install_non_market_apps", 0) == 1
+            }
+
+        if (!canInstallUnknownApps) {
             val intent =
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
-                    data = "package:${context.packageName}".toUri()
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-            context.startActivity(intent)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                        data = "package:${context.packageName}".toUri()
+                    }
+                } else {
+                    // Android 6 uses one global "Unknown sources" switch in Security settings.
+                    Intent(Settings.ACTION_SECURITY_SETTINGS)
+                }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+            runCatching { context.startActivity(intent) }
+                .onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+
             throw InstallFailedException(
                 InstallFailureReason.PERMISSION,
-                "Please enable 'Install unknown apps' for this app in Settings and try again.",
+                "Please enable 'Install unknown apps' in Android Security settings and try again.",
             )
         }
     }
@@ -353,7 +367,8 @@ class AndroidInstaller(
             null
         }
 
-    private fun canRequestInstallsSafely(): Boolean = runCatching { context.packageManager.canRequestPackageInstalls() }.getOrDefault(false)
+    private fun canRequestInstallsSafely(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && context.packageManager.canRequestPackageInstalls()
 
     override fun uninstall(packageName: String) {
         Logger.d { "Requesting uninstall for: $packageName" }
