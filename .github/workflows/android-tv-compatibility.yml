@@ -38,6 +38,11 @@ jobs:
           ./gradlew :androidApp:dependencyInsight --dependency androidx.core:core --configuration debugRuntimeClasspath || true
           ./gradlew :androidApp:dependencyInsight --dependency dev.rikka.shizuku:api --configuration debugRuntimeClasspath || true
           ./gradlew :androidApp:dependencyInsight --dependency dev.rikka.shizuku:provider --configuration debugRuntimeClasspath || true
+          ./gradlew :androidApp:dependencyInsight --dependency dev.rikka.shizuku:aidl --configuration debugRuntimeClasspath || true
+          ./gradlew :androidApp:dependencyInsight --dependency dev.rikka.shizuku:shared --configuration debugRuntimeClasspath || true
+          ./gradlew :androidApp:dependencyInsight --dependency dhizuku --configuration debugRuntimeClasspath || true
+          ./gradlew :androidApp:dependencyInsight --dependency dev.rikka.shizuku:api --configuration debugRuntimeClasspath || true
+          ./gradlew :androidApp:dependencyInsight --dependency dev.rikka.shizuku:provider --configuration debugRuntimeClasspath || true
 
       - name: Build debug APK
         run: ./gradlew :androidApp:assembleDebug --stacktrace
