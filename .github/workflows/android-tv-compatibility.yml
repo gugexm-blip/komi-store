@@ -36,6 +36,8 @@ jobs:
           ./gradlew :androidApp:dependencyInsight --dependency material3-ripple --configuration debugRuntimeClasspath || true
           ./gradlew :androidApp:dependencyInsight --dependency core-ktx --configuration debugRuntimeClasspath || true
           ./gradlew :androidApp:dependencyInsight --dependency androidx.core:core --configuration debugRuntimeClasspath || true
+          ./gradlew :androidApp:dependencyInsight --dependency dev.rikka.shizuku:api --configuration debugRuntimeClasspath || true
+          ./gradlew :androidApp:dependencyInsight --dependency dev.rikka.shizuku:provider --configuration debugRuntimeClasspath || true
 
       - name: Build debug APK
         run: ./gradlew :androidApp:assembleDebug --stacktrace
