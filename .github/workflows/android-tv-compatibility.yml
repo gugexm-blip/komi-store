@@ -44,6 +44,17 @@ jobs:
           ./gradlew :androidApp:dependencyInsight --dependency dev.rikka.shizuku:api --configuration debugRuntimeClasspath || true
           ./gradlew :androidApp:dependencyInsight --dependency dev.rikka.shizuku:provider --configuration debugRuntimeClasspath || true
 
+      - name: Diagnose generated launcher icon resources
+        shell: bash
+        run: |
+          ./gradlew :androidApp:mergeDebugResources --info || true
+          echo '--- launcher icon resource files ---'
+          find . -type f \( -name 'ic_launcher.xml' -o -name 'ic_launcher_round.xml' \) -print
+          echo '--- generated anydpi resource directories ---'
+          find androidApp/build -type d -path '*mipmap-anydpi*' -print
+          echo '--- generated adaptive icon references ---'
+          grep -R -n 'adaptive-icon' androidApp/build/generated androidApp/build/intermediates 2>/dev/null | head -80 || true
+
       - name: Build debug APK
         run: ./gradlew :androidApp:assembleDebug --stacktrace
 
