@@ -6,12 +6,16 @@ on:
       - tv-api23-port
   workflow_dispatch:
 
+concurrency:
+  group: android-tv-compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   android-debug:
-    name: Build Android debug APK (baseline)
+    name: Build Android debug APK (API 23 / ARM32 check)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -30,11 +34,28 @@ jobs:
       - name: Build debug APK
         run: ./gradlew :androidApp:assembleDebug --stacktrace
 
+      - name: Verify APK minimum SDK and ARM32 ABI
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          AAPT="$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          APK="$(find androidApp/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          test -n "$AAPT"
+          test -n "$APK"
+          "$AAPT" dump badging "$APK" | tee apk-badging.txt
+          grep -q "sdkVersion:'23'" apk-badging.txt
+          grep -q "armeabi-v7a" apk-badging.txt
+          unzip -l "$APK" | grep -q 'lib/armeabi-v7a/'
+          mkdir -p apk-native-check
+          unzip -j "$APK" 'lib/armeabi-v7a/*.so' -d apk-native-check
+          for library in apk-native-check/*.so; do file "$library"; done | tee apk-arm32-native.txt
+
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: komi-store-android-debug-baseline
-          path: androidApp/build/outputs/apk/debug/*.apk
+          name: komi-store-android-tv-api23-debug
+          path: |\n            androidApp/build/outputs/apk/debug/*.apk\n            apk-badging.txt\n            apk-arm32-native.txt
           if-no-files-found: error
           retention-days: 7
