@@ -20,7 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
@@ -93,7 +93,7 @@ fun KomiListDetailScaffold(
     detail: @Composable (args: AdaptiveDetailArgs, actions: KomiListDetailActions) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val baseDirective = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
+    val baseDirective = calculatePaneScaffoldDirective(currentWindowAdaptiveInfo())
     val directive =
         remember(baseDirective) {
             baseDirective.copy(
