@@ -46,7 +46,8 @@ jobs:
           "$AAPT" dump badging "$APK" | tee apk-badging.txt
           grep -q "sdkVersion:'23'" apk-badging.txt
           grep -q "armeabi-v7a" apk-badging.txt
-          unzip -l "$APK" | grep -q 'lib/armeabi-v7a/'
+          unzip -l "$APK" > apk-zip-list.txt
+          grep -q 'lib/armeabi-v7a/' apk-zip-list.txt
           mkdir -p apk-native-check
           unzip -j "$APK" 'lib/armeabi-v7a/*.so' -d apk-native-check
           for library in apk-native-check/*.so; do file "$library"; done | tee apk-arm32-native.txt
