@@ -48,6 +48,8 @@ jobs:
         shell: bash
         run: |
           ./gradlew :androidApp:mergeDebugResources --info || true
+          echo '--- source launcher icon resource files ---'
+          find androidApp/src -type f \( -name 'ic_launcher.xml' -o -name 'ic_launcher_round.xml' -o -name '*foreground*' -o -name '*app_icon*' \) -print
           echo '--- launcher icon resource files ---'
           find . -type f \( -name 'ic_launcher.xml' -o -name 'ic_launcher_round.xml' \) -print
           echo '--- generated anydpi resource directories ---'
