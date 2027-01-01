@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MenuItemShapes
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -151,14 +150,25 @@ private fun ClassicMenuItem(
         }
 
     if (selectable) {
-        SelectableDropdownMenuItem(
-            selected = selected,
+        // Keep the selected checkmark using the stable menu-item API so older Compose
+        // Multiplatform releases can render this picker on Android 6 devices.
+        DropdownMenuItem(
             onClick = onClick,
             text = text,
-            shapes = shapes,
-            leadingIcon = leadingIcon,
-            selectedLeadingIcon = { Icon(imageVector = Icons.Rounded.Check, contentDescription = null) },
+            shape = shapes.shape,
+            leadingIcon =
+                if (selected) {
+                    { Icon(imageVector = Icons.Rounded.Check, contentDescription = null) }
+                } else {
+                    leadingIcon
+                },
             enabled = item.enabled,
+            colors =
+                if (selected) {
+                    MenuDefaults.itemColors(textColor = colors.primary, leadingIconColor = colors.primary)
+                } else {
+                    MenuDefaults.itemColors()
+                },
             supportingText = supportingText,
         )
     } else {
