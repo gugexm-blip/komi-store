@@ -3,6 +3,7 @@ package zed.rainxch.githubstore.app
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.os.Build
 import androidx.core.content.ContextCompat
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
@@ -168,6 +169,8 @@ class GithubStoreApp : Application() {
     }
 
     private fun createNotificationChannels() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+
         val notificationManager = getSystemService(NotificationManager::class.java)
 
         val updatesChannel =
