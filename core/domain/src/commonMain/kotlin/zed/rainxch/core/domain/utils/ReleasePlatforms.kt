@@ -26,7 +26,12 @@ fun newestReleasePerPlatform(
 ): List<PlatformRelease> {
     val newest = LinkedHashMap<DiscoveryPlatform, GithubRelease>()
     releases.forEach { release ->
-        releasePlatforms(release).forEach { platform -> newest.putIfAbsent(platform, release) }
+        releasePlatforms(release).forEach { platform ->
+            // Map.putIfAbsent is a Java 8 default method unavailable on Android 6 (API 23).
+            if (!newest.containsKey(platform)) {
+                newest[platform] = release
+            }
+        }
     }
     return newest
         .map { (platform, release) -> PlatformRelease(platform, release) }
