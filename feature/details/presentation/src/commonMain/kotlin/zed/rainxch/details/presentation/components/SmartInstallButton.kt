@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,12 +35,15 @@ import zed.rainxch.core.presentation.icons.filled.VerifiedUser
 import zed.rainxch.core.presentation.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
@@ -118,6 +123,9 @@ fun SmartInstallButton(
     val colors = LocalPersonality.current.colors
     val shape = LocalPersonality.current.shape
     val primaryCooldown = rememberTapCooldown()
+    val primaryFocusRequester = remember { FocusRequester() }
+    val primaryInteraction = remember { MutableInteractionSource() }
+    val primaryFocused by primaryInteraction.collectIsFocusedAsState()
     val cta = resolveSmartInstallCtaState(state = state, primaryAsset = primaryAsset)
     val isInstalled = cta.isInstalled
     val normInstalled = cta.normInstalled
@@ -130,6 +138,11 @@ fun SmartInstallButton(
             (primaryAsset != null || cta.deferredLoadReady) && !isDownloading && !isInstalling
         } && !primaryCooldown.active
     val isActiveDownload = state.isDownloading || state.downloadStage != DownloadStage.IDLE
+
+    // TV: place initial D-pad focus on the primary install action once it is actionable.
+    LaunchedEffect(enabled) {
+        if (enabled) runCatching { primaryFocusRequester.requestFocus() }
+    }
 
     if (cta.isSameVersionInstalled && !isActiveDownload) {
         Column(modifier = modifier) {
@@ -207,6 +220,9 @@ fun SmartInstallButton(
             }
             PrimaryAction(
                 modifier = Modifier.weight(1f),
+                focusRequester = primaryFocusRequester,
+                interactionSource = primaryInteraction,
+                focused = primaryFocused,
                 shape = primaryShape,
                 accent = accent,
                 onAccent = onAccent,
@@ -287,6 +303,9 @@ fun SmartInstallButton(
 @Composable
 private fun PrimaryAction(
     modifier: Modifier,
+    focusRequester: FocusRequester,
+    interactionSource: MutableInteractionSource,
+    focused: Boolean,
     shape: RoundedCornerShape,
     accent: Color,
     onAccent: Color,
@@ -345,7 +364,18 @@ private fun PrimaryAction(
                     drawRect(accent)
                 }
             }
-            .clickable(enabled = enabled, onClick = onClick),
+            .border(
+                width = if (focused) 3.dp else 0.dp,
+                color = if (focused) colors.onPrimary else Color.Transparent,
+                shape = shape,
+            )
+            .focusRequester(focusRequester)
+            .clickable(
+                enabled = enabled,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            ),
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
