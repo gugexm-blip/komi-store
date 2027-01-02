@@ -6,11 +6,15 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -86,6 +90,7 @@ private fun Modifier.arrowKeyScrollInternal(
 ): Modifier {
     val requester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    var isFocused by remember { mutableStateOf(false) }
 
     if (autoFocus) {
         LaunchedEffect(Unit) {
@@ -95,9 +100,12 @@ private fun Modifier.arrowKeyScrollInternal(
 
     return this
         .focusRequester(requester)
+        .onFocusChanged { isFocused = it.isFocused }
         .focusable()
         .onKeyEvent { event ->
-            if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+            // Only the scroll container itself handles paging keys. When a child control
+            // (for example, an install button) owns focus, let DPAD navigation reach it.
+            if (!isFocused || event.type != KeyEventType.KeyDown) return@onKeyEvent false
             when (event.key) {
                 Key.DirectionDown -> {
                     scope.launch { scrollBy(ARROW_STEP_PX) }
