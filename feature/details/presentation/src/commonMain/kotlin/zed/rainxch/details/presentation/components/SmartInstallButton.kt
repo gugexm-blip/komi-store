@@ -141,7 +141,7 @@ fun SmartInstallButton(
 
     // TV: place initial D-pad focus on the primary install action once it is actionable.
     LaunchedEffect(enabled) {
-        if (enabled) runCatching { primaryFocusRequester.requestFocus() }
+        if (enabled) primaryFocusRequester.requestFocus()
     }
 
     if (cta.isSameVersionInstalled && !isActiveDownload) {
