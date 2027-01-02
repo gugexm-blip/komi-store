@@ -14,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.LocalFocusManager
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
@@ -89,6 +91,7 @@ private fun Modifier.arrowKeyScrollInternal(
     scrollToBottom: suspend () -> Unit,
 ): Modifier {
     val requester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     var isFocused by remember { mutableStateOf(false) }
 
@@ -108,13 +111,21 @@ private fun Modifier.arrowKeyScrollInternal(
             if (!isFocused || event.type != KeyEventType.KeyDown) return@onKeyEvent false
             when (event.key) {
                 Key.DirectionDown -> {
-                    scope.launch { scrollBy(ARROW_STEP_PX) }
-                    true
+                    if (focusManager.moveFocus(FocusDirection.Down)) {
+                        true
+                    } else {
+                        scope.launch { scrollBy(ARROW_STEP_PX) }
+                        true
+                    }
                 }
 
                 Key.DirectionUp -> {
-                    scope.launch { scrollBy(-ARROW_STEP_PX) }
-                    true
+                    if (focusManager.moveFocus(FocusDirection.Up)) {
+                        true
+                    } else {
+                        scope.launch { scrollBy(-ARROW_STEP_PX) }
+                        true
+                    }
                 }
 
                 Key.PageDown -> {
