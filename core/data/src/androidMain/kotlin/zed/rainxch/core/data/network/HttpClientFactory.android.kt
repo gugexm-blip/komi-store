@@ -68,7 +68,7 @@ internal actual fun OkHttpClient.Builder.applyPlatformTls() {
         MessageDigest
             .getInstance("SHA-256")
             .digest(rootCertificate.encoded)
-            .joinToString(separator = "") { byte -> "%02x".format(byte) }
+            .joinToString(separator = "") { byte -> "%02x".format(byte.toInt() and 0xff) }
 
     check(actualFingerprint == ISRG_ROOT_X1_SHA256) {
         "Bundled ISRG Root X1 certificate fingerprint mismatch"
