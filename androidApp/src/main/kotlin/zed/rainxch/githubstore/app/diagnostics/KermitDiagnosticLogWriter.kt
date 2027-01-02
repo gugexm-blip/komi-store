@@ -7,8 +7,9 @@ import zed.rainxch.core.domain.diagnostics.DiagnosticLogRing
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.time.OffsetDateTime
-import java.time.format.DateTimeFormatter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
@@ -36,7 +37,7 @@ internal class KermitDiagnosticLogWriter(
     ) {
         val record =
             LogRecord(
-                timestamp = OffsetDateTime.now().format(TIMESTAMP_FORMAT),
+                timestamp = TIMESTAMP_FORMAT.format(Date()),
                 severity = severity,
                 tag = tag,
                 threadName = Thread.currentThread().name,
@@ -154,6 +155,6 @@ internal class KermitDiagnosticLogWriter(
         const val MAX_BYTES = 2L * 1024L * 1024L
         const val TRIM_TARGET_BYTES = 1024 * 1024
 
-        val TIMESTAMP_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX")
+        val TIMESTAMP_FORMAT = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", Locale.US)
     }
 }
