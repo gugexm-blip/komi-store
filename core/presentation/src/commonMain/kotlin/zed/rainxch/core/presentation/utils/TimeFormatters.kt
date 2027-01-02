@@ -1,8 +1,6 @@
 package zed.rainxch.core.presentation.utils
 
 import androidx.compose.runtime.Composable
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.githubstore.core.presentation.res.*
@@ -103,18 +101,16 @@ fun formatRelativeLong(isoInstant: String): String {
 
 fun formatIsoDate(isoTimestamp: String?): String? {
     val instant = isoTimestamp?.let { parseIsoInstantLenient(it) } ?: return null
-    return instant.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date.toString()
+    return instant.toString().take(10)
 }
 
 fun formatIsoDateOrRaw(iso: String): String = if (iso.length > 10) formatIsoDate(iso) ?: iso.take(10) else iso.take(10)
 
 fun formatEpochDate(timestamp: Long): String? {
     if (timestamp <= 0L) return null
-    return Instant
-        .fromEpochMilliseconds(timestamp)
-        .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
-        .date
-        .toString()
+    // Use the ISO UTC date directly. Resolving the system timezone through kotlinx-datetime
+    // touches java.time.ZoneOffset on older Android releases (API 23), which is unavailable.
+    return Instant.fromEpochMilliseconds(timestamp).toString().take(10)
 }
 
 @Composable
@@ -155,11 +151,9 @@ suspend fun formatAddedAt(epochMillis: Long): String {
         }
 
         else -> {
-            val date =
-                updated
-                    .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
-                    .date
-            getString(Res.string.added_on_date, date.toString())
+            // Keep this path independent of java.time-backed system timezone resolution on API 23.
+            val date = updated.toString().take(10)
+            getString(Res.string.added_on_date, date)
         }
     }
 }
