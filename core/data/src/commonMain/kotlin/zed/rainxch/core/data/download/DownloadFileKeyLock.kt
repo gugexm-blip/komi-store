@@ -29,7 +29,14 @@ class DownloadFileKeyLock(
         onWait: (() -> Unit)? = null,
         block: suspend () -> T,
     ): T {
-        val mutex = locks.computeIfAbsent(fileKey) { Mutex() }
+        // Avoid ConcurrentHashMap.computeIfAbsent's Java 8 API/lambda path on Android 6 (API 23).
+        // ConcurrentHashMap.putIfAbsent is a concrete method available on this platform.
+        var mutex = locks[fileKey]
+        if (mutex == null) {
+            val candidate = Mutex()
+            val existing = locks.putIfAbsent(fileKey, candidate)
+            mutex = existing ?: candidate
+        }
         var acquired = mutex.tryLock()
         try {
             if (!acquired && onWait != null) {
