@@ -200,7 +200,8 @@ class CachedRepositoriesDataSourceImpl(
             }.awaitAll().filterNotNull()
         }
 
-        if (responses.isEmpty() || responses.size < platforms.size) return@withContext null
+        // A platform-specific endpoint may fail independently; keep usable results from the others.
+        if (responses.isEmpty()) return@withContext null
 
         val merged = responses
             .asSequence()
