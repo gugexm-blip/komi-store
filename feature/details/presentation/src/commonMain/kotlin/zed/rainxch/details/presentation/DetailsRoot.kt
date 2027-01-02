@@ -35,11 +35,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
@@ -657,13 +655,6 @@ fun DetailsScreen(
         var containerHeightDp by remember { mutableStateOf(0.dp) }
         val collapsedSectionHeight = containerHeightDp * 0.4f
         val listState = rememberLazyListState()
-        val installFocusRequester = remember { FocusRequester() }
-        LaunchedEffect(state.repository?.id) {
-            if (state.repository != null) {
-                withFrameNanos { }
-                runCatching { installFocusRequester.requestFocus() }
-            }
-        }
         val isScrollbarEnabled = LocalScrollbarEnabled.current
         val contentWidthDp = contentWidthCap()
         val pullEnabled = remember { isPullToRefreshSupported() }
@@ -761,7 +752,6 @@ fun DetailsScreen(
                             header(
                                 state = state,
                                 onAction = onAction,
-                                installFocusRequester = installFocusRequester,
                             )
 
                             if (state.sectionsLoad.showsCard) {
