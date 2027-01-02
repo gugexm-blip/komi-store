@@ -46,6 +46,7 @@ import zed.rainxch.core.presentation.components.text.KomiTextRole
 import zed.rainxch.core.presentation.locals.LocalPersonality
 import zed.rainxch.core.presentation.personality.utils.PersonalityPreview
 import zed.rainxch.core.presentation.utils.ObserveAsEvents
+import zed.rainxch.core.presentation.utils.arrowKeyScroll
 import zed.rainxch.core.presentation.utils.constrainedContentWidth
 import zed.rainxch.core.presentation.utils.rememberNotificationPermissionRequester
 import zed.rainxch.githubstore.core.presentation.res.*
@@ -273,6 +274,7 @@ fun TweaksRoot(
                         .constrainedContentWidth()
                         .fillMaxSize()
                         .verticalScroll(mobileScrollState)
+                        .arrowKeyScroll(mobileScrollState, autoFocus = true)
                         .padding(horizontal = 16.dp)
                         .padding(top = 4.dp, bottom = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
