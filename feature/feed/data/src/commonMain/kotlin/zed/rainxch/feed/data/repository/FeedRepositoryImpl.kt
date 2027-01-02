@@ -10,8 +10,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import zed.rainxch.core.data.cache.CacheManager
 import zed.rainxch.core.data.dto.BackendFeedResponse
@@ -249,9 +247,8 @@ class FeedRepositoryImpl(
     }
 }
 
+// kotlin.time.Instant formats itself as an ISO-8601 UTC timestamp.
+// Avoid kotlinx-datetime TimeZone initialization here: on Android API 23 it
+ // resolves java.time.ZoneOffset, which is not available on that platform.
 private fun todayUtc(): String =
-    Clock.System
-        .now()
-        .toLocalDateTime(TimeZone.UTC)
-        .date
-        .toString()
+    Clock.System.now().toString().take(10)
