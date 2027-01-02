@@ -3,18 +3,14 @@ package zed.rainxch.core.data.services
 import android.content.Context
 import android.os.Build
 import java.io.File
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import java.util.Date
+import java.text.SimpleDateFormat
 import java.util.Locale
 
 // Reports stay in app storage and leave the device only when the user shares one.
 object CrashLogs {
     private const val DIR = "crashes"
     private const val MAX_FILES = 3
-    private val FILE_STAMP_FORMATTER: DateTimeFormatter =
-        DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.US)
-
     fun install(context: Context) {
         val appContext = context.applicationContext
         val previous = Thread.getDefaultUncaughtExceptionHandler()
@@ -36,12 +32,12 @@ object CrashLogs {
         error: Throwable,
     ) {
         val dir = crashDir(context).apply { mkdirs() }
-        val now = Instant.now()
-        val stamp = FILE_STAMP_FORMATTER.format(now.atZone(ZoneId.systemDefault()))
+        val now = Date()
+        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(now)
         val report =
             buildString {
                 appendLine("Komi Store crash report")
-                appendLine("time: $now")
+                appendLine("time: ${now}")
                 appendLine("thread: ${thread.name}")
                 appendLine("package: ${context.packageName}")
                 appendLine("android: ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT})")
