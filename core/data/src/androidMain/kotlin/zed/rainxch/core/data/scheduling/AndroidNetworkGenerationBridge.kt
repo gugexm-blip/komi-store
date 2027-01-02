@@ -7,6 +7,7 @@ import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.os.Build
 import android.os.SystemClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -179,9 +180,13 @@ internal class AndroidNetworkGenerationBridge(
 
     private fun register() {
         val manager = connectivityManager ?: return
-        runCatching { manager.registerDefaultNetworkCallback(callback) }
-            .onSuccess { defaultRegistered = true }
-            .onFailure { logger.warn("Failed to register network generation callback", it) }
+        // registerDefaultNetworkCallback was added in API 24. On API 23 the physical
+        // network callback below remains active and covers Wi-Fi/Ethernet availability changes.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            runCatching { manager.registerDefaultNetworkCallback(callback) }
+                .onSuccess { defaultRegistered = true }
+                .onFailure { logger.warn("Failed to register network generation callback", it) }
+        }
         runCatching {
             manager.registerNetworkCallback(
                 NetworkRequest
