@@ -157,7 +157,15 @@ object ProxyManager {
     ) {
         stickyRouteByKind.remove(kind, routeId)
         val untilMs = System.nanoTime() / NANOS_PER_MILLI + ttlMs.coerceAtLeast(MIN_DEGRADED_TTL_MS)
-        degradedRoutesByKind.computeIfAbsent(kind) { ConcurrentHashMap() }[routeId] = untilMs
+        // Avoid ConcurrentHashMap.computeIfAbsent's generated lambda class on older Android ART
+        // (notably API 23), where that synthetic class can fail to load at runtime.
+        var bucket = degradedRoutesByKind[kind]
+        if (bucket == null) {
+            val candidate = ConcurrentHashMap<String, Long>()
+            val existing = degradedRoutesByKind.putIfAbsent(kind, candidate)
+            bucket = existing ?: candidate
+        }
+        bucket[routeId] = untilMs
     }
 
     fun clearStickyRoute(
